@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>蛋糕想吃哪一款，點完直接送出，我們負責買單^_^</title>
+<style>
+:root{--ink:#443b37;--muted:#8b7d75;--rose:#c98783;--rose2:#f4e4df;--cream:#fbf8f4;--line:#eadfd8;--green:#7c8c79}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#fbf7f2,#f6ece8);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:34px 18px 56px}
+.top{text-align:center;margin:8px 0 24px}
+.eyebrow{font-size:11px;letter-spacing:3px;color:var(--rose);font-weight:700}
+.top h1{font-family:Georgia,"Noto Serif TC",serif;font-weight:500;font-size:clamp(26px,6vw,36px);margin:10px 0 6px;letter-spacing:2px}
+.top p{color:var(--muted);font-size:13px;letter-spacing:1px}
+
+/* 步驟進度條 */
+.stepper{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:22px}
+.dot-wrap{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.dot{width:28px;height:28px;border-radius:50%;background:#efe6e0;color:#9c8d85;display:grid;place-items:center;font-family:Georgia,serif;font-size:13px;transition:.25s}
+.dot-wrap.active .dot{background:var(--rose);color:#fff;box-shadow:0 4px 12px rgba(201,135,131,.35)}
+.dot-wrap.active{color:var(--ink);font-weight:600}
+.dot-wrap.done .dot{background:var(--rose2);color:#a76e69}
+.line-sep{width:28px;height:1.5px;background:var(--line)}
+
+/* 卡片與步驟切換 */
+.panel{background:#fffdfb;border:1px solid rgba(234,223,216,.9);border-radius:22px;padding:24px;margin:12px 0;box-shadow:0 12px 35px rgba(93,66,52,.06)}
+.step-pane{display:none;animation:fadeIn .28s ease}
+.step-pane.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.step{display:flex;align-items:center;gap:11px;margin-bottom:18px}
+.num{width:28px;height:28px;border-radius:50%;background:var(--rose2);color:#a76e69;display:grid;place-items:center;font-family:Georgia,serif}
+.step h2{font-size:16px;margin:0;font-weight:650;letter-spacing:.5px}
+.hint{font-size:12px;color:var(--muted);margin:-8px 0 16px 39px}
+
+.date-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.date{border:1px solid var(--line);background:#fff;border-radius:15px;padding:18px 8px;cursor:pointer;color:var(--ink);transition:.2s}
+.date:hover{border-color:#d9aaa3}
+.date strong{display:block;font-size:21px;font-family:Georgia,serif;font-weight:500}
+.date span{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.date.active{border-color:var(--rose);background:#fcf1ee;box-shadow:inset 0 0 0 1px var(--rose)}
+
+.shopline{display:none}
+.shopline b{font-size:13px}
+.shopline small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+
+.flavors{display:grid;gap:10px}
+.flavor{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);padding:14px;border-radius:14px;cursor:pointer;background:#fff;transition:.2s}
+.flavor:hover{border-color:#d9aaa3}
+.flavor.selected{border-color:var(--rose);background:#fff8f6;box-shadow:inset 0 0 0 1px var(--rose)}
+.radio{width:17px;height:17px;border:1.5px solid #c9b8af;border-radius:50%;margin-top:2px;flex:none}
+.selected .radio{border:5px solid var(--rose)}
+.flavor b{font-size:14px;display:block;margin-bottom:5px}
+.flavor small{font-size:12px;color:var(--muted);line-height:1.65;display:block}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{border:0;border-radius:30px;padding:13px 22px;font-size:13px;letter-spacing:.5px;cursor:pointer;transition:.2s}
+.primary{background:var(--rose);color:white;flex:1}
+.primary:hover:not(:disabled){opacity:.9}
+.secondary{background:#f3ebe6;color:#715e55}
+.secondary:hover:not(:disabled){background:#e9ddd6}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.summary{background:#faf5f1;border-radius:14px;padding:18px;line-height:1.9;font-size:13px}
+.summary strong{color:#9b625e}
+
+.done-box{text-align:center;padding:16px 6px}
+.done-icon{width:54px;height:54px;border-radius:50%;background:var(--rose2);color:var(--rose);display:grid;place-items:center;font-size:24px;margin:0 auto 12px}
+.done-box h3{margin:0 0 8px;font-size:18px;font-weight:600}
+.done-box p{margin:0 0 18px;font-size:13px;color:var(--muted);line-height:1.7}
+
+.toast{font-size:12px;color:var(--green);margin-top:12px;min-height:18px;text-align:center}
+.toast.err{color:#b85c5c}
+.privacy{text-align:center;color:#9b8d85;font-size:11px;line-height:1.7;margin:18px auto 0;max-width:500px}
+
+.cake-art{height:130px;border-radius:16px;margin-bottom:18px;background:radial-gradient(circle at 50% 25%,#fff 0 5%,transparent 5.5%),linear-gradient(145deg,#f6e8e0,#f8f3ec);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.cake{position:relative;width:140px;height:80px}
+.cake .top{position:absolute;left:10px;top:0;width:120px;height:32px;background:#fff4e9;border:2px solid #e8cfc1;border-radius:50%}
+.cake .body{position:absolute;left:10px;top:15px;width:120px;height:53px;background:linear-gradient(#f6d9d0 0 35%,#fff7ef 35% 65%,#e9b8ad 65%);border:2px solid #e8cfc1;border-radius:0 0 12px 12px}
+.berry{position:absolute;width:14px;height:18px;background:#c96d70;border-radius:70% 70% 55% 55%;top:-5px;left:42px;transform:rotate(-20deg);z-index:2}
+.berry:after{content:"";position:absolute;top:-3px;left:4px;width:7px;height:6px;background:#7e9a75;clip-path:polygon(50% 0,100% 100%,0 100%)}
+
+@media(max-width:520px){
+  .panel{padding:19px}
+  .date-grid{gap:7px}
+  .date{padding:14px 4px}
+  .date strong{font-size:18px}
+  .dot-wrap span{display:none}
+  .actions .btn{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">BIRTHDAY TIME</div>
+    <h1>蛋糕想吃哪一款，點完直接送出，我們負責買單^_^</h1>
+    <p>壽星說了算。</p>
+  </header>
+
+  <div class="cake-art" aria-hidden="true">
+    <div class="cake"><div class="top"></div><div class="body"></div><i class="berry"></i></div>
+  </div>
+
+  <!-- 步驟進度條 -->
+  <nav class="stepper" aria-label="步驟進度">
+    <div class="dot-wrap active" id="ind1"><div class="dot">1</div><span>選日期</span></div>
+    <div class="line-sep"></div>
+    <div class="dot-wrap" id="ind2"><div class="dot">2</div><span>挑口味</span></div>
+    <div class="line-sep"></div>
+    <div class="dot-wrap" id="ind3"><div class="dot">3</div><span>確認送出</span></div>
+  </nav>
+
+  <section class="panel">
+    <!-- 步驟 1：選擇日期 -->
+    <div class="step-pane active" id="step1">
+      <div class="step"><div class="num">01</div><h2>選擇日期</h2></div>
+      <div class="hint">先挑選想吃甜點的日期，再按「下一步」。</div>
+      <div class="date-grid">
+        <button type="button" class="date" data-date="1/11"><strong>1/11</strong><span>星期一・當日限定</span></button>
+        <button type="button" class="date" data-date="1/12"><strong>1/12</strong><span>星期二・甜點日</span></button>
+        <button type="button" class="date" data-date="1/13"><strong>1/13</strong><span>星期三・甜點日</span></button>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="toStep2" disabled>下一步：挑選口味 →</button>
+      </div>
+    </div>
+
+    <!-- 步驟 2：挑選蛋糕口味 -->
+    <div class="step-pane" id="step2">
+      <div class="step"><div class="num">02</div><h2>挑選蛋糕口味</h2></div>
+      <div id="shopline" class="shopline">
+        <b id="shopName"></b>
+        <small id="shopDate"></small>
+      </div>
+      <div id="flavors" class="flavors"></div>
+      <div class="actions">
+        <button type="button" class="btn secondary" id="backTo1">← 上一步</button>
+        <button type="button" class="btn primary" id="toStep3" disabled>下一步：確認選擇 →</button>
+      </div>
+    </div>
+
+    <!-- 步驟 3：確認選擇與儲存至試算表 -->
+    <div class="step-pane" id="step3">
+      <div class="step"><div class="num">03</div><h2>確認選擇</h2></div>
+      <div id="summary" class="summary"></div>
+      <div class="actions">
+        <button type="button" class="btn secondary" id="backTo2">← 上一步</button>
+        <button type="button" class="btn primary" id="submitSheet">確認</button>
+      </div>
+      <div class="toast" id="toast" aria-live="polite"></div>
+    </div>
+
+    <!-- 完成畫面 -->
+    <div class="step-pane" id="stepDone">
+      <div class="done-box">
+        <div class="done-icon">✓</div>
+        <h3>已收到你的選擇！</h3>
+        <p id="doneText">資料已成功儲存。</p>
+        <button type="button" class="btn secondary" id="restartBtn">重新選擇一款</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ★ 請在這裡貼上你的 Google Apps Script 網頁應用程式網址（結尾為 /exec）
+const SHEET_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx6PvYNEmdTqQXirwkk2YTGIhJMN95HedhUCjoNxHJcXLbYPse2fWcwCBkeeSMLADO4/exec";
+
+const options = {
+  "1/11": {
+    shop: "パーラー映 parlor_ei",
+    items: [
+      ["雙層草莓蛋糕", "原味蛋糕體／新鮮台灣草莓／原味鮮奶油／金箔"],
+      ["草莓蛋糕", "原味蛋糕體／新鮮台灣草莓／原味鮮奶油／新鮮香草"],
+      ["可可草莓蛋糕", "歐貝拉可可戚風／巧克力甘納許／新鮮草莓／原味鮮奶油"],
+      ["伯爵草莓蛋糕", "伯爵戚風／自製香草布丁／新鮮台灣草莓／原味鮮奶油"],
+      ["焙茶洋甘菊蛋糕", "焙茶蛋糕體／洋甘菊奶餡／新鮮日本蜜柑／蜂蜜鮮奶油"]
+    ]
+  },
+  "1/12": {
+    shop: "回憶甜點 Memory",
+    items: [
+      ["佐賀唐津蜜柑蛋糕", "佐賀唐津蜜柑風味"],
+      ["伯爵佐賀唐津蜜柑蛋糕", "伯爵茶香／佐賀唐津蜜柑"],
+      ["焙茶無花果布丁蛋糕", "焙茶／無花果／布丁"],
+      ["無花果香草布丁蛋糕", "無花果／香草布丁"],
+      ["豐香草莓蛋糕", "豐香草莓風味"]
+    ]
+  },
+  "1/13": {
+    shop: "回憶甜點 Memory",
+    items: [
+      ["佐賀唐津蜜柑蛋糕", "佐賀唐津蜜柑風味"],
+      ["伯爵佐賀唐津蜜柑蛋糕", "伯爵茶香／佐賀唐津蜜柑"],
+      ["焙茶無花果布丁蛋糕", "焙茶／無花果／布丁"],
+      ["無花果香草布丁蛋糕", "無花果／香草布丁"],
+      ["豐香草莓蛋糕", "豐香草莓風味"]
+    ]
+  }
+};
+
+let selectedDate = "";
+let selectedFlavor = null;
+const $ = id => document.getElementById(id);
+
+function goStep(stepNum) {
+  ["step1", "step2", "step3", "stepDone"].forEach(id => $(id).classList.remove("active"));
+  if (stepNum === "done") {
+    $("stepDone").classList.add("active");
+    [1, 2, 3].forEach(n => {
+      $("ind" + n).classList.remove("active");
+      $("ind" + n).classList.add("done");
+    });
+    return;
+  }
+  $("step" + stepNum).classList.add("active");
+  [1, 2, 3].forEach(n => {
+    const el = $("ind" + n);
+    el.classList.toggle("active", n === stepNum);
+    el.classList.toggle("done", n < stepNum);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function chooseDate(date) {
+  selectedDate = date;
+  selectedFlavor = null;
+  document.querySelectorAll(".date").forEach(b => b.classList.toggle("active", b.dataset.date === date));
+  $("toStep2").disabled = false;
+  $("toStep3").disabled = true;
+
+  const data = options[date];
+  $("shopName").textContent = data.shop;
+  $("shopDate").textContent = date + " 蛋糕選項";
+  $("flavors").innerHTML = "";
+
+  data.items.forEach((item, i) => {
+    const el = document.createElement("div");
+    el.className = "flavor";
+    el.innerHTML = `<span class="radio"></span><span><b>${item[0]}</b><small>${item[1]}</small></span>`;
+    el.addEventListener("click", () => {
+      selectedFlavor = item;
+      document.querySelectorAll(".flavor").forEach((f, j) => f.classList.toggle("selected", j === i));
+      $("toStep3").disabled = false;
+      renderSummary();
+    });
+    $("flavors").appendChild(el);
+  });
+}
+
+function renderSummary() {
+  if (!selectedDate || !selectedFlavor) return;
+  $("summary").innerHTML =
+    `日期：<strong>${selectedDate}</strong><br>` +    
+    `口味：<strong>${selectedFlavor[0]}</strong><br>` +
+    `<span style="color:#8b7d75">${selectedFlavor[1]}</span>`;
+}
+
+function getPayload() {
+  return {
+    date: selectedDate,
+    shop: selectedDate ? options[selectedDate].shop : "",
+    flavor: selectedFlavor ? selectedFlavor[0] : "",
+    details: selectedFlavor ? selectedFlavor[1] : "",
+    savedAt: new Date().toLocaleString("zh-TW")
+  };
+}
+
+// 綁定事件
+document.querySelectorAll(".date").forEach(b => b.addEventListener("click", () => chooseDate(b.dataset.date)));
+$("toStep2").addEventListener("click", () => goStep(2));
+$("backTo1").addEventListener("click", () => goStep(1));
+$("toStep3").addEventListener("click", () => { renderSummary(); $("toast").textContent = ""; goStep(3); });
+$("backTo2").addEventListener("click", () => goStep(2));
+$("restartBtn").addEventListener("click", () => goStep(1));
+
+// 儲存到 Google 試算表
+$("submitSheet").addEventListener("click", async () => {
+  if (!selectedDate || !selectedFlavor) return;
+  const p = getPayload();
+  localStorage.setItem("secretCakeChoice", JSON.stringify(p));
+
+  if (!SHEET_SCRIPT_URL || SHEET_SCRIPT_URL.includes("請在這裡貼上")) {
+    $("toast").className = "toast err";
+    $("toast").textContent = "尚未設定 Google 試算表網址，目前僅先暫存在這台裝置。";
+    return;
+  }
+
+  const btn = $("submitSheet");
+  btn.disabled = true;
+  btn.textContent = "儲存中...";
+  $("toast").className = "toast";
+  $("toast").textContent = "";
+
+  try {
+    await fetch(SHEET_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(p)
+    });
+    $("doneText").innerHTML = `你選擇的是 <strong>${p.date}</strong> 的 <strong>${p.flavor}</strong>，已送出！`;
+    goStep("done");
+  } catch (err) {
+    $("toast").className = "toast err";
+    $("toast").textContent = "送出失敗，請檢查網路連線或試算表網址是否正確。";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "確認並儲存到試算表";
+  }
+});
+</script>
+</body>
+</html>
