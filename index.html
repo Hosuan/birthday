@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>蛋糕想吃哪一款，點完直接存檔，我們負責買單^_^</title>
+<title>蛋糕想吃哪一款，點完直接送出，我們負責買單^_^</title>
 <style>
 :root{--ink:#443b37;--muted:#8b7d75;--rose:#c98783;--rose2:#f4e4df;--cream:#fbf8f4;--line:#eadfd8;--green:#7c8c79}
 *{box-sizing:border-box}
@@ -94,7 +94,7 @@ body{margin:0;background:linear-gradient(135deg,#fbf7f2,#f6ece8);color:var(--ink
 <div class="wrap">
   <header class="top">
     <div class="eyebrow">BIRTHDAY TIME</div>
-    <h1>蛋糕想吃哪一款，點完直接存檔，我們負責買單^_^</h1>
+    <h1>蛋糕想吃哪一款，點完直接送出，我們負責買單^_^</h1>
     <p>壽星說了算。</p>
   </header>
 
@@ -290,7 +290,7 @@ $("submitSheet").addEventListener("click", async () => {
       body: JSON.stringify(p)
     });
     $("doneText").innerHTML =
-      `你選擇的是 <strong>${p.date}</strong> 的 <strong>${p.flavor}</strong>（店家：<strong>${p.shop}</strong>），已經送出到試算表囉！`;
+      `你選擇的是 <strong>${p.date}</strong> 的 <strong>${p.flavor}</strong>，已送出敬請期待！`;
     goStep("done");
   } catch (err) {
     $("toast").className = "toast err";
