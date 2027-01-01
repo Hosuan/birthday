@@ -352,7 +352,7 @@ $("submitSheet").addEventListener("click", async () => {
       body: JSON.stringify(p)
     });
     $("doneText").innerHTML =
-      `你選擇的是 <strong>${p.date}</strong> 的 <strong>${p.flavor}</strong>（店家：<strong>${p.shop}</strong>），已送出敬請期待！`;
+      `你選擇的是 <strong>${p.date}</strong> 的 <strong>${p.flavor}</strong>，已送出敬請期待！`;
     goStep("done");
   } catch (err) {
     $("toast").className = "toast err";
