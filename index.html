@@ -50,7 +50,7 @@ body{margin:0;background:linear-gradient(135deg,#fbf7f2,#f6ece8);color:var(--ink
 .flavor-info{flex:1;min-width:0}
 .flavor b{font-size:14px;display:block;margin-bottom:4px}
 .flavor small{font-size:12px;color:var(--muted);line-height:1.6;display:block}
-.flavor-img{width:76px;height:76px;object-fit:cover;border-radius:10px;flex:none;border:1px solid var(--line);background:#faf5f1}
+.flavor-img{width:76px;height:76px;object-fit:cover;border-radius:10px;flex:none;border:1px solid var(--line);background:#faf5f1;cursor:zoom-in}
 
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .btn{border:0;border-radius:30px;padding:13px 22px;font-size:13px;letter-spacing:.5px;cursor:pointer;transition:.2s}
@@ -62,7 +62,7 @@ body{margin:0;background:linear-gradient(135deg,#fbf7f2,#f6ece8);color:var(--ink
 
 .summary{background:#faf5f1;border-radius:14px;padding:18px;line-height:1.9;font-size:13px}
 .summary strong{color:#9b625e}
-.summary-img{display:block;width:100%;max-width:220px;height:auto;border-radius:12px;margin-top:12px;border:1px solid var(--line)}
+.summary-img{display:block;width:100%;max-width:220px;height:auto;border-radius:12px;margin-top:12px;border:1px solid var(--line);cursor:zoom-in}
 
 .done-box{text-align:center;padding:16px 6px}
 .done-icon{width:54px;height:54px;border-radius:50%;background:var(--rose2);color:var(--rose);display:grid;place-items:center;font-size:24px;margin:0 auto 12px}
@@ -78,6 +78,17 @@ body{margin:0;background:linear-gradient(135deg,#fbf7f2,#f6ece8);color:var(--ink
 .cake .body{position:absolute;left:10px;top:15px;width:120px;height:53px;background:linear-gradient(#f6d9d0 0 35%,#fff7ef 35% 65%,#e9b8ad 65%);border:2px solid #e8cfc1;border-radius:0 0 12px 12px}
 .berry{position:absolute;width:14px;height:18px;background:#c96d70;border-radius:70% 70% 55% 55%;top:-5px;left:42px;transform:rotate(-20deg);z-index:2}
 .berry:after{content:"";position:absolute;top:-3px;left:4px;width:7px;height:6px;background:#7e9a75;clip-path:polygon(50% 0,100% 100%,0 100%)}
+
+/* 圖片放大燈箱 */
+.lightbox{position:fixed;inset:0;background:rgba(28,22,20,.82);display:none;align-items:center;justify-content:center;padding:18px;z-index:999;backdrop-filter:blur(4px)}
+.lightbox.open{display:flex;animation:fadeIn .18s ease}
+.lightbox-card{position:relative;max-width:min(92vw,540px);width:100%;background:#fffdfb;border-radius:18px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.lightbox-img{display:block;width:100%;max-height:72vh;object-fit:contain;border-radius:12px;background:#faf5f1}
+.lightbox-meta{margin-top:10px;padding:0 4px 2px;line-height:1.5}
+.lightbox-meta b{display:block;font-size:15px;color:var(--ink)}
+.lightbox-meta small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.lightbox-close{position:absolute;top:18px;right:18px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(44,36,33,.78);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.lightbox-close:hover{background:rgba(44,36,33,.95)}
 
 @media(max-width:520px){
   .panel{padding:19px}
@@ -125,6 +136,7 @@ body{margin:0;background:linear-gradient(135deg,#fbf7f2,#f6ece8);color:var(--ink
 
     <div class="step-pane" id="step2">
       <div class="step"><div class="num">02</div><h2>挑選蛋糕口味</h2></div>
+      <div class="hint">點卡片選口味；點圖片可放大看細節。</div>
       <div id="shopline" class="shopline">
         <b id="shopName"></b>
         <small id="shopDate"></small>
@@ -157,6 +169,18 @@ body{margin:0;background:linear-gradient(135deg,#fbf7f2,#f6ece8);color:var(--ink
   </section>
 </div>
 
+<!-- 圖片放大燈箱 -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="蛋糕圖片放大檢視">
+  <div class="lightbox-card" id="lightboxCard">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="關閉放大圖片">✕</button>
+    <img class="lightbox-img" id="lightboxImg" src="" alt="">
+    <div class="lightbox-meta">
+      <b id="lightboxTitle"></b>
+      <small id="lightboxDesc"></small>
+    </div>
+  </div>
+</div>
+
 <script>
 const SHEET_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx6PvYNEmdTqQXirwkk2YTGIhJMN95HedhUCjoNxHJcXLbYPse2fWcwCBkeeSMLADO4/exec";
 
@@ -184,6 +208,28 @@ const options = {
 let selectedDate = "";
 let selectedFlavor = null;
 const $ = id => document.getElementById(id);
+
+function openLightbox(src, title, details) {
+  if (!src) return;
+  $("lightboxImg").src = src;
+  $("lightboxImg").alt = title || "";
+  $("lightboxTitle").textContent = title || "";
+  $("lightboxDesc").textContent = details || "";
+  $("lightbox").classList.add("open");
+}
+
+function closeLightbox() {
+  $("lightbox").classList.remove("open");
+  $("lightboxImg").src = "";
+}
+
+$("lightboxClose").addEventListener("click", closeLightbox);
+$("lightbox").addEventListener("click", e => {
+  if (e.target === $("lightbox")) closeLightbox();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("lightbox").classList.contains("open")) closeLightbox();
+});
 
 function goStep(stepNum) {
   ["step1", "step2", "step3", "stepDone"].forEach(id => $(id).classList.remove("active"));
@@ -220,12 +266,21 @@ function chooseDate(date) {
     const el = document.createElement("div");
     el.className = "flavor";
     const imgHtml = item.img
-      ? `<img class="flavor-img" src="${item.img}" alt="${item.name}" loading="lazy" onerror="this.style.display='none'">`
+      ? `<img class="flavor-img" src="${item.img}" alt="${item.name}" title="點一下放大" loading="lazy" onerror="this.style.display='none'">`
       : "";
     el.innerHTML =
       `<span class="radio"></span>` +
       `<span class="flavor-info"><b>${item.name}</b><small>${item.details}</small></span>` +
       imgHtml;
+
+    const imgEl = el.querySelector(".flavor-img");
+    if (imgEl) {
+      imgEl.addEventListener("click", e => {
+        e.stopPropagation();
+        openLightbox(item.img, item.name, item.details);
+      });
+    }
+
     el.addEventListener("click", () => {
       selectedFlavor = item;
       document.querySelectorAll(".flavor").forEach((f, j) => f.classList.toggle("selected", j === i));
@@ -239,13 +294,20 @@ function chooseDate(date) {
 function renderSummary() {
   if (!selectedDate || !selectedFlavor) return;
   const imgHtml = selectedFlavor.img
-    ? `<img class="summary-img" src="${selectedFlavor.img}" alt="${selectedFlavor.name}" onerror="this.style.display='none'">`
+    ? `<img class="summary-img" id="summaryImg" src="${selectedFlavor.img}" alt="${selectedFlavor.name}" title="點一下放大" onerror="this.style.display='none'">`
     : "";
   $("summary").innerHTML =
     `日期：<strong>${selectedDate}</strong><br>` +
     `口味：<strong>${selectedFlavor.name}</strong><br>` +
     `<span style="color:#8b7d75">${selectedFlavor.details}</span>` +
     imgHtml;
+
+  const sumImg = $("summaryImg");
+  if (sumImg) {
+    sumImg.addEventListener("click", () => {
+      openLightbox(selectedFlavor.img, selectedFlavor.name, selectedFlavor.details);
+    });
+  }
 }
 
 function getPayload() {
@@ -290,7 +352,7 @@ $("submitSheet").addEventListener("click", async () => {
       body: JSON.stringify(p)
     });
     $("doneText").innerHTML =
-      `你選擇的是 <strong>${p.date}</strong> 的 <strong>${p.flavor}</strong>，已送出敬請期待！`;
+      `你選擇的是 <strong>${p.date}</strong> 的 <strong>${p.flavor}</strong>（店家：<strong>${p.shop}</strong>），已送出敬請期待！`;
     goStep("done");
   } catch (err) {
     $("toast").className = "toast err";
