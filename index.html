@@ -3,15 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>蛋糕想吃哪一款，點完直接送出，我們負責買單^_^</title>
+<title>蛋糕想吃哪一款，點完直接送出，我們負責買單✨</title>
 <style>
 :root{--ink:#443b37;--muted:#8b7d75;--rose:#c98783;--rose2:#f4e4df;--cream:#fbf8f4;--line:#eadfd8;--green:#7c8c79}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(135deg,#fbf7f2,#f6ece8);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;min-height:100vh}
+body{margin:0;background:linear-gradient(135deg,#fbf7f2,#f6ece8);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;min-height:100svh}
+
+/* 滿版開場歡迎頁 */
+.landing{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 22px;animation:fadeIn .35s ease}
+.landing.hidden{display:none}
+.landing .eyebrow{font-size:11px;letter-spacing:3.5px;color:var(--rose);font-weight:700;margin-bottom:14px}
+.landing-emoji{font-size:58px;line-height:1;margin-bottom:18px}
+.landing h1{font-family:Georgia,"Noto Serif TC",serif;font-weight:500;font-size:clamp(26px,6.5vw,38px);margin:0 0 12px;letter-spacing:1.5px;line-height:1.4}
+.landing p{color:var(--muted);font-size:14px;line-height:1.8;margin:0 0 32px;max-width:360px}
+.start-btn{border:0;border-radius:999px;background:var(--rose);color:#fff;font-size:15px;letter-spacing:2px;padding:15px 44px;cursor:pointer;box-shadow:0 10px 24px rgba(201,135,131,.35);transition:.2s}
+.start-btn:hover{opacity:.92;transform:translateY(-1px)}
+
+/* 主流程區塊 */
+.app{display:none}
+.app.show{display:block;animation:fadeIn .3s ease}
 .wrap{max-width:640px;margin:0 auto;padding:34px 18px 56px}
 .top{text-align:center;margin:8px 0 24px}
 .eyebrow{font-size:11px;letter-spacing:3px;color:var(--rose);font-weight:700}
-.top h1{font-family:Georgia,"Noto Serif TC",serif;font-weight:500;font-size:clamp(26px,6vw,36px);margin:10px 0 6px;letter-spacing:2px}
+.top h1{font-family:Georgia,"Noto Serif TC",serif;font-weight:500;font-size:clamp(22px,5.5vw,30px);margin:10px 0 6px;letter-spacing:1.5px}
 .top p{color:var(--muted);font-size:13px;letter-spacing:1px}
 
 .stepper{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:22px}
@@ -36,7 +50,7 @@ body{margin:0;background:linear-gradient(135deg,#fbf7f2,#f6ece8);color:var(--ink
 .date{border:1px solid var(--line);background:#fff;border-radius:15px;padding:18px 8px;cursor:pointer;color:var(--ink);transition:.2s}
 .date:hover{border-color:#d9aaa3}
 .date strong{display:block;font-size:21px;font-family:Georgia,serif;font-weight:500}
-.date span{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.date span{display:block;font-size:12px;color:var(--muted);margin-top:6px;letter-spacing:.5px;white-space:nowrap}
 .date.active{border-color:var(--rose);background:#fcf1ee;box-shadow:inset 0 0 0 2px var(--rose)}
 
 .shopline{display:none}
@@ -72,7 +86,7 @@ body{margin:0;background:linear-gradient(135deg,#fbf7f2,#f6ece8);color:var(--ink
 .toast{font-size:12px;color:var(--green);margin-top:12px;min-height:18px;text-align:center}
 .toast.err{color:#b85c5c}
 
-.cake-art{height:130px;border-radius:16px;margin-bottom:18px;background:radial-gradient(circle at 50% 25%,#fff 0 5%,transparent 5.5%),linear-gradient(145deg,#f6e8e0,#f8f3ec);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.cake-art{height:120px;width:220px;border-radius:18px;margin:0 auto 24px;background:radial-gradient(circle at 50% 25%,#fff 0 5%,transparent 5.5%),linear-gradient(145deg,#f6e8e0,#f8f3ec);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;box-shadow:0 12px 28px rgba(93,66,52,.07)}
 .cake{position:relative;width:140px;height:80px}
 .cake .top{position:absolute;left:10px;top:0;width:120px;height:32px;background:#fff4e9;border:2px solid #e8cfc1;border-radius:50%}
 .cake .body{position:absolute;left:10px;top:15px;width:120px;height:53px;background:linear-gradient(#f6d9d0 0 35%,#fff7ef 35% 65%,#e9b8ad 65%);border:2px solid #e8cfc1;border-radius:0 0 12px 12px}
@@ -102,71 +116,86 @@ body{margin:0;background:linear-gradient(135deg,#fbf7f2,#f6ece8);color:var(--ink
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="eyebrow">BIRTHDAY TIME</div>
-    <h1>蛋糕想吃哪一款，點完直接送出，我們負責買單^_^</h1>
-    <p>壽星說了算。</p>
-  </header>
 
+<!-- 滿版開場歡迎頁 -->
+<section class="landing" id="landing">
+  <div class="eyebrow">BIRTHDAY TIME</div>
   <div class="cake-art" aria-hidden="true">
     <div class="cake"><div class="top"></div><div class="body"></div><i class="berry"></i></div>
   </div>
+  <h1>準備好選擇蛋糕了嗎？</h1>
+  <p>選擇日期與最想吃的一款，我們負責買單✨</p>
+  <button type="button" class="start-btn" id="startBtn">開始</button>
+</section>
 
-  <nav class="stepper" aria-label="步驟進度">
-    <div class="dot-wrap active" id="ind1"><div class="dot">1</div><span>選日期</span></div>
-    <div class="line-sep"></div>
-    <div class="dot-wrap" id="ind2"><div class="dot">2</div><span>挑口味</span></div>
-    <div class="line-sep"></div>
-    <div class="dot-wrap" id="ind3"><div class="dot">3</div><span>確認送出</span></div>
-  </nav>
+<!-- 選擇流程主畫面 -->
+<div class="app" id="app">
+  <div class="wrap">
+    <header class="top">
+      <div class="eyebrow">BIRTHDAY TIME</div>
+      <h1>壽星說了算。</h1>
+    </header>
 
-  <section class="panel">
-    <div class="step-pane active" id="step1">
-      <div class="step"><div class="num">01</div><h2>選擇日期</h2></div>
-      <div class="hint">先挑選想吃甜點的日期，再按「下一步」。</div>
-      <div class="date-grid">
-        <button type="button" class="date" data-date="1/12"><strong>1/12</strong><span>前哨慶生</span></button>
-        <button type="button" class="date" data-date="1/13"><strong>1/13</strong><span>壽星主場</span></button>
-      </div>
-      <div class="actions">
-        <button type="button" class="btn primary" id="toStep2" disabled>下一步：挑選口味 →</button>
-      </div>
-    </div>
+    <nav class="stepper" id="stepper" aria-label="步驟進度">
+      <div class="dot-wrap active" id="ind1"><div class="dot">1</div><span>選日期</span></div>
+      <div class="line-sep"></div>
+      <div class="dot-wrap" id="ind2"><div class="dot">2</div><span>挑口味</span></div>
+      <div class="line-sep"></div>
+      <div class="dot-wrap" id="ind3"><div class="dot">3</div><span>確認送出</span></div>
+    </nav>
 
-    <div class="step-pane" id="step2">
-      <div class="step"><div class="num">02</div><h2>挑選蛋糕口味</h2></div>
-      <div class="hint">點圖片可放大看細節。</div>
-      <div id="shopline" class="shopline">
-        <b id="shopName"></b>
-        <small id="shopDate"></small>
+    <section class="panel">
+      <!-- 步驟 1：選日期 -->
+      <div class="step-pane active" id="step1">
+        <div class="step"><div class="num">01</div><h2>選擇日期</h2></div>
+        <div class="hint">先挑選想吃甜點的日期，再按「下一步」。</div>
+        <div class="date-grid">
+          <button type="button" class="date" data-date="1/12"><strong>1/12</strong><span>偷跑慶生</span></button>
+          <button type="button" class="date" data-date="1/13"><strong>1/13</strong><span>壽星登場</span></button>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn secondary" id="backToLanding">← 回首頁</button>
+          <button type="button" class="btn primary" id="toStep2" disabled>下一步：挑選口味 →</button>
+        </div>
       </div>
-      <div id="flavors" class="flavors"></div>
-      <div class="actions">
-        <button type="button" class="btn secondary" id="backTo1">← 上一步</button>
-        <button type="button" class="btn primary" id="toStep3" disabled>下一步：確認選擇 →</button>
-      </div>
-    </div>
 
-    <div class="step-pane" id="step3">
-      <div class="step"><div class="num">03</div><h2>確認選擇</h2></div>
-      <div id="summary" class="summary"></div>
-      <div class="actions">
-        <button type="button" class="btn secondary" id="backTo2">← 上一步</button>
-        <button type="button" class="btn primary" id="submitSheet">確認</button>
+      <!-- 步驟 2：挑口味 -->
+      <div class="step-pane" id="step2">
+        <div class="step"><div class="num">02</div><h2>挑選蛋糕口味</h2></div>
+        <div class="hint">點圖片可放大。</div>
+        <div id="shopline" class="shopline">
+          <b id="shopName"></b>
+          <small id="shopDate"></small>
+        </div>
+        <div id="flavors" class="flavors"></div>
+        <div class="actions">
+          <button type="button" class="btn secondary" id="backTo1">← 上一步</button>
+          <button type="button" class="btn primary" id="toStep3" disabled>下一步：確認選擇 →</button>
+        </div>
       </div>
-      <div class="toast" id="toast" aria-live="polite"></div>
-    </div>
 
-    <div class="step-pane" id="stepDone">
-      <div class="done-box">
-        <div class="done-icon">✓</div>
-        <h3>已收到你的選擇！</h3>
-        <p id="doneText">資料已成功儲存。</p>
-        <button type="button" class="btn secondary" id="restartBtn">重新選擇一款</button>
+      <!-- 步驟 3：確認送出 -->
+      <div class="step-pane" id="step3">
+        <div class="step"><div class="num">03</div><h2>確認選擇</h2></div>
+        <div id="summary" class="summary"></div>
+        <div class="actions">
+          <button type="button" class="btn secondary" id="backTo2">← 上一步</button>
+          <button type="button" class="btn primary" id="submitSheet">確認</button>
+        </div>
+        <div class="toast" id="toast" aria-live="polite"></div>
       </div>
-    </div>
-  </section>
+
+      <!-- 完成畫面 -->
+      <div class="step-pane" id="stepDone">
+        <div class="done-box">
+          <div class="done-icon">✓</div>
+          <h3>已收到您的選擇！</h3>
+          <p id="doneText">資料已成功儲存。</p>
+          <button type="button" class="btn secondary" id="restartBtn">重新選擇一款</button>
+        </div>
+      </div>
+    </section>
+  </div>
 </div>
 
 <!-- 圖片放大燈箱 -->
@@ -230,6 +259,18 @@ $("lightbox").addEventListener("click", e => {
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && $("lightbox").classList.contains("open")) closeLightbox();
 });
+
+function showLanding() {
+  $("landing").classList.remove("hidden");
+  $("app").classList.remove("show");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function startApp() {
+  $("landing").classList.add("hidden");
+  $("app").classList.add("show");
+  goStep(1);
+}
 
 function goStep(stepNum) {
   ["step1", "step2", "step3", "stepDone"].forEach(id => $(id).classList.remove("active"));
@@ -320,12 +361,14 @@ function getPayload() {
   };
 }
 
+$("startBtn").addEventListener("click", startApp);
+$("backToLanding").addEventListener("click", showLanding);
 document.querySelectorAll(".date").forEach(b => b.addEventListener("click", () => chooseDate(b.dataset.date)));
 $("toStep2").addEventListener("click", () => goStep(2));
 $("backTo1").addEventListener("click", () => goStep(1));
 $("toStep3").addEventListener("click", () => { renderSummary(); $("toast").textContent = ""; goStep(3); });
 $("backTo2").addEventListener("click", () => goStep(2));
-$("restartBtn").addEventListener("click", () => goStep(1));
+$("restartBtn").addEventListener("click", showLanding);
 
 $("submitSheet").addEventListener("click", async () => {
   if (!selectedDate || !selectedFlavor) return;
